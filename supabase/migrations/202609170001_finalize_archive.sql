@@ -96,6 +96,9 @@ create policy settings_public_read on public.site_settings for select to anon, a
 create policy settings_owner_all on public.site_settings for all to authenticated
 using ((select public.is_site_owner())) with check ((select public.is_site_owner()));
 
+-- Earlier drafts also installed a writer that targets the old revision columns.
+drop trigger if exists entries_save_revision on public.entries;
+drop function if exists public.save_entry_revision() restrict;
 drop trigger if exists entries_capture_revision on public.entries;
 alter table public.entry_revisions rename to entry_revisions_legacy;
 create table public.entry_revisions (

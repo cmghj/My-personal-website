@@ -48,3 +48,7 @@
 **创建全新的空 Supabase 项目**时，在 SQL Editor 执行一次 [初始化脚本](migrations/202609160001_initial_archive.sql)。它创建上述表、触发器、访问规则、存储桶和一行默认网站设置。然后在 **Authentication → Users** 创建站主账号，将该用户的 UUID 填入 **Table Editor → site_owners → user_id**。网站首次登录使用这个账号。
 
 [一次性结构升级脚本](migrations/202609170001_finalize_archive.sql) 仅适用于仍以 `site_settings.key/value` 存储设置的数据库。脚本开头列出了存储桶的前置条件。初始化脚本已经提供升级后的结构，空项目只运行初始化脚本。
+
+**已升级到快照格式的旧项目**如果仍有 `entries_save_revision`，修改文章会因历史表缺少 `title` 列而失败。只执行[清理旧版触发器的增量脚本](migrations/202612310001_remove_legacy_entry_revision.sql)。脚本先检查 `snapshot` 列和新版触发器，随后移除旧触发器及其函数，保留文章和历史版本。可重复执行，无需重新初始化或再跑一次结构升级。
+
+可用[历史版本回归测试](tests/entry_revisions.sql)检查正文保存、重复保存、移入与移出回收站、标签快照和版本恢复。整段运行会回滚测试数据，版本编号可能跳号。
