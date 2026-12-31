@@ -35,6 +35,8 @@ const sanitizer = new FilterXSS({
 });
 
 const markdown = new Marked({
+  // Preserve Enter in the editor so a following Chinese indent starts a new line.
+  breaks: true,
   renderer: {
     image({ href, text, title }) {
       const src = escapeAttrValue(href);
